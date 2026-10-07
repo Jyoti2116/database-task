@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basic Arithmetic Library: Implementation and Testing</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 25mm 25mm 23mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      color: #202020;
+      font-family: "Times New Roman", serif;
+      font-size: 11pt;
+      line-height: 1.45;
+      margin: 0 auto;
+      max-width: 210mm;
+    }
+    .cover {
+      align-items: center;
+      display: flex;
+      flex-direction: column;
+      height: 245mm;
+      justify-content: space-between;
+      page-break-after: always;
+      text-align: center;
+    }
+    .institution { font-size: 14pt; font-weight: bold; margin-top: 22mm; }
+    .title { font-size: 22pt; font-weight: bold; margin-top: 38mm; }
+    .subtitle { font-size: 14pt; margin-top: 5mm; }
+    .metadata { margin-bottom: 12mm; }
+    h1 { font-size: 18pt; margin: 0 0 12pt; }
+    h2 { font-size: 14pt; margin: 20pt 0 8pt; }
+    h3 { font-size: 12pt; margin: 14pt 0 6pt; }
+    p { margin: 0 0 9pt; text-align: justify; }
+    pre {
+      background: #f3f4f6;
+      border-left: 3px solid #168b78;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      margin: 6pt 0 12pt;
+      overflow-wrap: anywhere;
+      padding: 9pt 11pt;
+      white-space: pre-wrap;
+    }
+    ol { padding-left: 22pt; }
+    li { margin-bottom: 6pt; overflow-wrap: anywhere; }
+    a { color: #145e70; overflow-wrap: anywhere; }
+    .note { font-size: 9pt; color: #444; }
+    @media screen {
+      body { margin: 20mm auto; padding: 0 18mm; }
+      .cover { height: 245mm; }
+    }
+  </style>
+</head>
+<body>
+  <section class="cover">
+    <div class="institution">LAB University of Applied Sciences</div>
+    <div>
+      <div class="title">Basic Arithmetic Library</div>
+      <div class="subtitle">Implementation and Unit Testing</div>
+    </div>
+    <div class="metadata">
+      <p style="text-align:center">Software Development Exercise</p>
+      <p style="text-align:center">7 October 2026</p>
+    </div>
+  </section>
+
+  <main>
+    <h1>1 Introduction</h1>
+    <p>
+      This report describes a small JavaScript arithmetic module and its
+      automated test suite. The implementation uses CommonJS so that the
+      example program and tests can import the same module independently.
+    </p>
+
+    <h2>2 Implementation</h2>
+    <p>
+      The library in <code>mylib.js</code> exports addition, subtraction,
+      multiplication, and division. The separate <code>main.js</code> imports
+      these functions and prints sample calculations. Run it with
+      <code>npm start</code>; it is not invoked by the test command.
+    </p>
+    <p>The division function explicitly rejects a zero divisor:</p>
+    <pre>function divide(a, b) {
+    if (b === 0) {
+        throw new Error("Cannot divide by zero");
+    }
+    return a / b;
+}</pre>
+    <p>
+      The guard prevents JavaScript from returning <code>Infinity</code> or
+      <code>NaN</code> for division by zero. The remaining functions directly
+      apply their corresponding JavaScript arithmetic operators.
+    </p>
+
+    <h2>3 Test suite</h2>
+    <p>
+      The Mocha suite in <code>test/mylib.test.js</code> uses Chai's
+      <code>expect</code> assertions. It checks one representative numeric
+      result for each of the four operations and confirms that division by
+      zero throws the expected error message. The lifecycle hooks execute once
+      per suite: <code>before</code> loads the module, and <code>after</code>
+      removes it from Node's module cache.
+    </p>
+    <pre>before(function () {
+    mylib = require("../mylib");
+});
+
+after(function () {
+    delete require.cache[require.resolve("../mylib")];
+});</pre>
+    <pre>it("throws an error when dividing by zero", function () {
+    expect(() => mylib.divide(8, 0))
+        .to.throw(Error, "Cannot divide by zero");
+});</pre>
+    <p>
+      Run <code>npm test</code> to execute the tests separately. The script
+      invokes Mocha directly, not <code>main.js</code>. Run
+      <code>npm start</code> separately to see the example program.
+    </p>
+
+    <h2>4 Limitations</h2>
+    <p>
+      The functions expect numeric arguments but do not validate their types.
+      JavaScript can coerce some inputs or produce values such as
+      <code>NaN</code>. Floating-point results also follow JavaScript's binary
+      floating-point precision and are not rounded for financial or
+      presentation use. The tests cover representative examples and the
+      required error case; they are not exhaustive property-based tests.
+    </p>
+
+    <h2>References</h2>
+    <ol>
+      <li>
+        LAB University of Applied Sciences. “Thesis Bachelor's Degree.”
+        <a href="https://elab.lab.fi/en/completing-studies/theses/thesis-bachelors-degree">https://elab.lab.fi/en/completing-studies/theses/thesis-bachelors-degree</a>.
+      </li>
+      <li>
+        Source code files are included with this report in the local project.
+        A public GitHub URL will be added after the target repository is
+        specified.
+      </li>
+    </ol>
+    <p class="note">
+      The submitted DOCX and PDF use the official LAB 2026 thesis-report
+      template. The template is linked from the eLAB thesis page.
+    </p>
+  </main>
+</body>
+</html>
